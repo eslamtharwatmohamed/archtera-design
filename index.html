@@ -26,6 +26,8 @@ button{width:100%;margin-top:18px;padding:16px;border:0;border-radius:12px;backg
 .offer{font-family:K,"Segoe UI",Tahoma,sans-serif;font-weight:700;text-align:center;color:#1a1405;background:var(--gold);border-radius:12px;padding:12px;font-size:18px;margin:0 0 22px}
 .wa{position:fixed;bottom:18px;left:18px;width:58px;height:58px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:10}
 .wa svg{width:32px;height:32px;fill:#fff}
+.thanks{text-align:center;padding:24px 0}.thanks .ok{width:64px;height:64px;border-radius:50%;background:var(--gold);color:#1a1405;font-size:36px;line-height:64px;margin:0 auto 14px;font-weight:700}.thanks h2{margin:0 0 8px;font-size:22px}.thanks p{color:var(--mut);margin:0}
+button:disabled{opacity:.7}
 .note{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
 footer{text-align:center;color:var(--mut);font-size:12px;margin-top:22px}
 </style>
@@ -46,20 +48,26 @@ footer{text-align:center;color:var(--mut);font-size:12px;margin-top:22px}
     <label for="s">مساحة الشقة (متر)</label>
     <input id="s" name="area" type="number" inputmode="numeric" min="10" required>
     <button type="submit">ابعت طلبك</button>
-    <div class="note" id="msg">هنتواصل معاك على الواتس.</div>
+    <div class="note" id="msg">هنتواصل معاك في أقرب وقت.</div>
   </form>
   <footer>© Archtera Design</footer>
 </div>
 <a class="wa" href="https://wa.me/201067471306" aria-label="WhatsApp" target="_blank" rel="noopener"><svg viewBox="0 0 32 32"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.8 2 6.8L3 29l6.6-1.9c1.9 1 4 1.6 6.4 1.6 7.2 0 13-5.7 13-12.8S23.200 3 16 3zm0 23.300c-2 0-3.900-.6-5.500-1.600l-.4-.2-3.900 1.100 1.100-3.800-.3-.4a10.200 10.200 0 0 1-1.600-5.600C5.400 9.900 10.200 5.300 16 5.300s10.600 4.600 10.600 10.500S21.800 26.300 16 26.300zm5.800-7.800c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100c-1.900-.9-3.100-1.700-4.300-3.800-.3-.6.300-.5.900-1.700.1-.2 0-.4 0-.5l-1-2.300c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.100-1.200 2.800s1.200 3.300 1.400 3.500c.2.200 2.400 3.700 5.800 5.100 2.100.9 2.900.9 3.900.8.600-.1 1.900-.8 2.200-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.2-.6-.4z"/></svg></a>
 <script>
-var WA="201067471306"; // رقم استقبال الطلبات
-document.getElementById("f").addEventListener("submit",function(e){
+var EP="https://script.google.com/macros/s/AKfycbxEgzlMY0SIbvoPpzf0UDKuoh1jInLlYCZ1FcWGQm-do-IiK1SotX7vgbDzgp_Cd2UQ9Q/exec";
+var form=document.getElementById("f"),msg=document.getElementById("msg"),btn=form.querySelector("button");
+form.addEventListener("submit",function(e){
   e.preventDefault();
   var v=function(id){return document.getElementById(id).value.trim()};
-  var n=v("n"),p=v("p"),a=v("a"),s=v("s"),m=document.getElementById("msg");
-  if(!n||!/^\+?\d[\d\s-]{7,}$/.test(p)||!a||!s){m.style.color="#e57373";m.textContent="من فضلك املا كل الخانات ورقم تليفون صحيح.";return}
-  var t="طلب تشطيب جديد - Archtera Design\nالاسم: "+n+"\nالتليفون: "+p+"\nالعنوان: "+a+"\nالمساحة: "+s+" متر";
-  location.href="https://wa.me/"+WA+"?text="+encodeURIComponent(t);
+  var n=v("n"),p=v("p"),a=v("a"),s=v("s");
+  if(!n||!/^\+?\d[\d\s-]{7,}$/.test(p)||!a||!s){msg.style.color="#e57373";msg.textContent="من فضلك املا كل الخانات ورقم تليفون صحيح.";return}
+  btn.disabled=true;btn.textContent="جاري الإرسال...";
+  var d=new URLSearchParams({name:n,phone:p,address:a,area:s});
+  fetch(EP,{method:"POST",mode:"no-cors",body:d}).then(function(){
+    form.innerHTML='<div class="thanks"><div class="ok">✓</div><h2>شكرًا ليك يا '+n.replace(/[<>&"]/g,"")+'</h2><p>استلمنا طلبك وهنكلمك في أقرب وقت.</p></div>';
+  }).catch(function(){
+    btn.disabled=false;btn.textContent="ابعت طلبك";msg.style.color="#e57373";msg.textContent="حصلت مشكلة في الإرسال. جرب تاني أو كلمنا على الواتس.";
+  });
 });
 </script>
 </body>
